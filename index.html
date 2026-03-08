@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Patrimonial - Analyse &amp; Optimisation</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    <h1>Audit Patrimonial</h1>
+                </div>
+                <p class="sidebar-subtitle">Analyse &amp; Optimisation</p>
+            </div>
+            <div class="module-switcher">
+                <button class="module-tab active" data-module="audit">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    Audit
+                </button>
+                <button class="module-tab" data-module="declaration">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    Déclaration
+                </button>
+            </div>
+            <nav class="steps-nav" id="stepsNav">
+                <button class="step-item active" data-step="1">
+                    <span class="step-number">1</span>
+                    <span class="step-label">Situation personnelle</span>
+                </button>
+                <button class="step-item" data-step="2">
+                    <span class="step-number">2</span>
+                    <span class="step-label">Revenus</span>
+                </button>
+                <button class="step-item" data-step="3">
+                    <span class="step-number">3</span>
+                    <span class="step-label">Épargne &amp; Placements</span>
+                </button>
+                <button class="step-item" data-step="4">
+                    <span class="step-number">4</span>
+                    <span class="step-label">Patrimoine immobilier</span>
+                </button>
+                <button class="step-item" data-step="5">
+                    <span class="step-number">5</span>
+                    <span class="step-label">Charges &amp; Dettes</span>
+                </button>
+                <button class="step-item" data-step="6">
+                    <span class="step-number">6</span>
+                    <span class="step-label">Objectifs</span>
+                </button>
+            </nav>
+            <div class="declaration-nav" id="declarationNav" style="display:none">
+                <div class="decl-nav-info">
+                    <div class="decl-nav-step active" data-decl-step="upload">
+                        <span class="step-number"><span>1</span></span>
+                        <span class="step-label">Importer le PDF</span>
+                    </div>
+                    <div class="decl-nav-step" data-decl-step="review">
+                        <span class="step-number"><span>2</span></span>
+                        <span class="step-label">Vérifier les données</span>
+                    </div>
+                    <div class="decl-nav-step" data-decl-step="results">
+                        <span class="step-number"><span>3</span></span>
+                        <span class="step-label">Optimisations</span>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar-footer">
+                <p>Les données restent sur votre appareil.<br>Aucune information n'est transmise.</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header bar -->
+            <header class="main-header">
+                <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 16.66%"></div>
+                </div>
+                <span class="progress-text" id="progressText">Étape 1 sur 6</span>
+            </header>
+
+            <!-- Form -->
+            <form id="auditForm" novalidate>
+                <!-- Step 1: Situation personnelle -->
+                <section class="form-step active" data-step="1">
+                    <div class="step-header">
+                        <h2>Situation personnelle</h2>
+                        <p>Informations nécessaires au calcul de votre imposition et de vos droits.</p>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="civilite">Civilité</label>
+                            <select id="civilite" name="civilite">
+                                <option value="M">Monsieur</option>
+                                <option value="Mme">Madame</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="nom">Nom</label>
+                            <input type="text" id="nom" name="nom" placeholder="Votre nom">
+                        </div>
+                        <div class="form-group">
+                            <label for="prenom">Prénom</label>
+                            <input type="text" id="prenom" name="prenom" placeholder="Votre prénom">
+                        </div>
+                        <div class="form-group">
+                            <label for="dateNaissance">Date de naissance</label>
+                            <input type="date" id="dateNaissance" name="dateNaissance">
+                        </div>
+                        <div class="form-group">
+                            <label for="situationFamiliale">Situation familiale</label>
+                            <select id="situationFamiliale" name="situationFamiliale">
+                                <option value="celibataire">Célibataire</option>
+                                <option value="marie">Marié(e)</option>
+                                <option value="pacse">Pacsé(e)</option>
+                                <option value="divorce">Divorcé(e)</option>
+                                <option value="veuf">Veuf / Veuve</option>
+                                <option value="concubinage">Concubinage</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="regimeGroup" style="display:none">
+                            <label for="regimeMatrimonial">Régime matrimonial</label>
+                            <select id="regimeMatrimonial" name="regimeMatrimonial">
+                                <option value="communaute_legale">Communauté réduite aux acquêts</option>
+                                <option value="separation">Séparation de biens</option>
+                                <option value="communaute_universelle">Communauté universelle</option>
+                                <option value="participation_acquets">Participation aux acquêts</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="nbEnfantsCharge">Enfants à charge</label>
+                            <input type="number" id="nbEnfantsCharge" name="nbEnfantsCharge" min="0" max="15" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="parentIsole">Parent isolé</label>
+                            <select id="parentIsole" name="parentIsole">
+                                <option value="non">Non</option>
+                                <option value="oui">Oui</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="statut">Statut professionnel</label>
+                            <select id="statut" name="statut">
+                                <option value="salarie">Salarié(e)</option>
+                                <option value="cadre">Cadre</option>
+                                <option value="tns">Travailleur non salarié</option>
+                                <option value="fonctionnaire">Fonctionnaire</option>
+                                <option value="profession_liberale">Profession libérale</option>
+                                <option value="retraite">Retraité(e)</option>
+                                <option value="sans_emploi">Sans emploi</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Step 2: Revenus -->
+                <section class="form-step" data-step="2">
+                    <div class="step-header">
+                        <h2>Revenus annuels</h2>
+                        <p>Indiquez vos revenus nets annuels (avant impôt sur le revenu).</p>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <h3 class="form-section-title">Revenus d'activité</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="revenuNet">Revenu net imposable annuel</label>
+                            <div class="input-suffix">
+                                <input type="number" id="revenuNet" name="revenuNet" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="form-group" id="revenuConjointGroup">
+                            <label for="revenuConjoint">Revenu net du conjoint</label>
+                            <div class="input-suffix">
+                                <input type="number" id="revenuConjoint" name="revenuConjoint" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <h3 class="form-section-title">Autres revenus</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="revenusFonciers">Revenus fonciers nets</label>
+                            <div class="input-suffix">
+                                <input type="number" id="revenusFonciers" name="revenusFonciers" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                            <span class="field-hint">Loyers perçus moins charges déductibles</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="revenusCapitaux">Revenus de capitaux mobiliers</label>
+                            <div class="input-suffix">
+                                <input type="number" id="revenusCapitaux" name="revenusCapitaux" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                            <span class="field-hint">Dividendes, intérêts (hors livrets exonérés)</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="plusValues">Plus-values réalisées</label>
+                            <div class="input-suffix">
+                                <input type="number" id="plusValues" name="plusValues" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="pensionsRecues">Pensions / Retraites perçues</label>
+                            <div class="input-suffix">
+                                <input type="number" id="pensionsRecues" name="pensionsRecues" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="autresRevenus">Autres revenus</label>
+                            <div class="input-suffix">
+                                <input type="number" id="autresRevenus" name="autresRevenus" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Step 3: Épargne & Placements -->
+                <section class="form-step" data-step="3">
+                    <div class="step-header">
+                        <h2>Épargne &amp; Placements</h2>
+                        <p>Indiquez les montants actuels de vos différents placements.</p>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <h3 class="form-section-title">Épargne réglementée</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="livretA">Livret A</label>
+                            <div class="input-suffix">
+                                <input type="number" id="livretA" name="livretA" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                            <span class="field-hint">Plafond : 22 950 €</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="ldds">LDDS</label>
+                            <div class="input-suffix">
+                                <input type="number" id="ldds" name="ldds" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                            <span class="field-hint">Plafond : 12 000 €</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="lep">LEP</label>
+                            <div class="input-suffix">
+                                <input type="number" id="lep" name="lep" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                            <span class="field-hint">Plafond : 10 000 € — Sous conditions de revenus</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="pel">PEL / CEL</label>
+                            <div class="input-suffix">
+                                <input type="number" id="pel" name="pel" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <h3 class="form-section-title">Assurance-vie</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="avMontant">Montant total assurance-vie</label>
+                            <div class="input-suffix">
+                                <input type="number" id="avMontant" name="avMontant" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="avAnciennete">Ancienneté du contrat</label>
+                            <select id="avAnciennete" name="avAnciennete">
+                                <option value="0">Pas de contrat</option>
+                                <option value="moins4">Moins de 4 ans</option>
+                                <option value="4a8">Entre 4 et 8 ans</option>
+                                <option value="plus8">Plus de 8 ans</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="avPartFondsEuros">Part en fonds euros (%)</label>
+                            <div class="input-suffix">
+                                <input type="number" id="avPartFondsEuros" name="avPartFondsEuros" min="0" max="100" step="5" placeholder="50" value="50">
+                                <span>%</span>
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <h3 class="form-section-title">Placements boursiers</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="pea">PEA</label>
+                            <div class="input-suffix">
+                                <input type="number" id="pea" name="pea" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                            <span class="field-hint">Plafond de versement : 150 000 €</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="compteTitres">Compte-titres ordinaire</label>
+                            <div class="input-suffix">
+                                <input type="number" id="compteTitres" name="compteTitres" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <h3 class="form-section-title">Épargne retraite</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="per">PER (Plan Épargne Retraite)</label>
+                            <div class="input-suffix">
+                                <input type="number" id="per" name="per" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="versementPerAnnuel">Versement annuel PER</label>
+                            <div class="input-suffix">
+                                <input type="number" id="versementPerAnnuel" name="versementPerAnnuel" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <h3 class="form-section-title">Autres</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="crypto">Crypto-actifs</label>
+                            <div class="input-suffix">
+                                <input type="number" id="crypto" name="crypto" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="autresPlacements">Autres placements</label>
+                            <div class="input-suffix">
+                                <input type="number" id="autresPlacements" name="autresPlacements" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Step 4: Immobilier -->
+                <section class="form-step" data-step="4">
+                    <div class="step-header">
+                        <h2>Patrimoine immobilier</h2>
+                        <p>Décrivez vos biens immobiliers et les crédits associés.</p>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <h3 class="form-section-title">Résidence principale</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="rpStatut">Statut</label>
+                            <select id="rpStatut" name="rpStatut">
+                                <option value="locataire">Locataire</option>
+                                <option value="proprietaire">Propriétaire</option>
+                                <option value="heberge">Hébergé(e) à titre gratuit</option>
+                            </select>
+                        </div>
+                        <div class="form-group rp-proprio" style="display:none">
+                            <label for="rpValeur">Valeur estimée</label>
+                            <div class="input-suffix">
+                                <input type="number" id="rpValeur" name="rpValeur" min="0" step="1000" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="form-group rp-proprio" style="display:none">
+                            <label for="rpCreditRestant">Capital restant dû</label>
+                            <div class="input-suffix">
+                                <input type="number" id="rpCreditRestant" name="rpCreditRestant" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="form-group rp-proprio" style="display:none">
+                            <label for="rpMensualite">Mensualité crédit</label>
+                            <div class="input-suffix">
+                                <input type="number" id="rpMensualite" name="rpMensualite" min="0" step="10" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="form-group rp-locataire" style="display:none">
+                            <label for="loyer">Loyer mensuel</label>
+                            <div class="input-suffix">
+                                <input type="number" id="loyer" name="loyer" min="0" step="10" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <h3 class="form-section-title">Investissement locatif</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="nbBiensLocatifs">Nombre de biens locatifs</label>
+                            <input type="number" id="nbBiensLocatifs" name="nbBiensLocatifs" min="0" max="10" value="0">
+                        </div>
+                        <div id="biensLocatifsContainer"></div>
+
+                        <div class="form-group full-width">
+                            <h3 class="form-section-title">SCPI</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="scpiMontant">Montant investi en SCPI</label>
+                            <div class="input-suffix">
+                                <input type="number" id="scpiMontant" name="scpiMontant" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="scpiRendement">Rendement annuel estimé (%)</label>
+                            <div class="input-suffix">
+                                <input type="number" id="scpiRendement" name="scpiRendement" min="0" max="15" step="0.1" placeholder="4.5" value="4.5">
+                                <span>%</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Step 5: Charges & Dettes -->
+                <section class="form-step" data-step="5">
+                    <div class="step-header">
+                        <h2>Charges &amp; Dettes</h2>
+                        <p>Détaillez vos charges mensuelles et vos engagements financiers.</p>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <h3 class="form-section-title">Charges courantes mensuelles</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="chargesFixes">Charges fixes mensuelles</label>
+                            <div class="input-suffix">
+                                <input type="number" id="chargesFixes" name="chargesFixes" min="0" step="10" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                            <span class="field-hint">Assurances, abonnements, énergie, etc.</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="depensesCourantes">Dépenses courantes mensuelles</label>
+                            <div class="input-suffix">
+                                <input type="number" id="depensesCourantes" name="depensesCourantes" min="0" step="10" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                            <span class="field-hint">Alimentation, transport, loisirs, etc.</span>
+                        </div>
+                        <div class="form-group full-width">
+                            <h3 class="form-section-title">Crédits en cours</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="creditConsoMensualite">Mensualités crédits conso</label>
+                            <div class="input-suffix">
+                                <input type="number" id="creditConsoMensualite" name="creditConsoMensualite" min="0" step="10" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="creditConsoRestant">Capital restant dû crédits conso</label>
+                            <div class="input-suffix">
+                                <input type="number" id="creditConsoRestant" name="creditConsoRestant" min="0" step="100" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <h3 class="form-section-title">Autres charges</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="pensionVersee">Pension alimentaire versée</label>
+                            <div class="input-suffix">
+                                <input type="number" id="pensionVersee" name="pensionVersee" min="0" step="10" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                            <span class="field-hint">Montant mensuel — Déductible du revenu imposable</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="epargneActuelleMensuelle">Épargne mensuelle actuelle</label>
+                            <div class="input-suffix">
+                                <input type="number" id="epargneActuelleMensuelle" name="epargneActuelleMensuelle" min="0" step="10" placeholder="0" value="0">
+                                <span>€</span>
+                            </div>
+                            <span class="field-hint">Montant que vous épargnez chaque mois</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Step 6: Objectifs -->
+                <section class="form-step" data-step="6">
+                    <div class="step-header">
+                        <h2>Objectifs &amp; Profil</h2>
+                        <p>Définissez vos priorités pour orienter les recommandations.</p>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <h3 class="form-section-title">Vos objectifs prioritaires</h3>
+                            <p class="field-hint" style="margin-top:0">Sélectionnez tous ceux qui vous concernent.</p>
+                        </div>
+                        <div class="form-group full-width checkbox-grid">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="objectifs" value="reduire_impots">
+                                <span class="checkbox-custom"></span>
+                                <span>Réduire mes impôts</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="objectifs" value="preparer_retraite">
+                                <span class="checkbox-custom"></span>
+                                <span>Préparer ma retraite</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="objectifs" value="constituer_epargne">
+                                <span class="checkbox-custom"></span>
+                                <span>Constituer une épargne</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="objectifs" value="transmettre">
+                                <span class="checkbox-custom"></span>
+                                <span>Transmettre mon patrimoine</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="objectifs" value="proteger_famille">
+                                <span class="checkbox-custom"></span>
+                                <span>Protéger ma famille</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="objectifs" value="investir_immobilier">
+                                <span class="checkbox-custom"></span>
+                                <span>Investir dans l'immobilier</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="objectifs" value="diversifier">
+                                <span class="checkbox-custom"></span>
+                                <span>Diversifier mes placements</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="objectifs" value="financer_projet">
+                                <span class="checkbox-custom"></span>
+                                <span>Financer un projet</span>
+                            </label>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <h3 class="form-section-title">Votre profil investisseur</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="horizonPlacement">Horizon de placement</label>
+                            <select id="horizonPlacement" name="horizonPlacement">
+                                <option value="court">Court terme (moins de 3 ans)</option>
+                                <option value="moyen" selected>Moyen terme (3 à 8 ans)</option>
+                                <option value="long">Long terme (plus de 8 ans)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="profilRisque">Profil de risque</label>
+                            <select id="profilRisque" name="profilRisque">
+                                <option value="prudent">Prudent — Sécurité avant tout</option>
+                                <option value="equilibre" selected>Équilibré — Compromis rendement/risque</option>
+                                <option value="dynamique">Dynamique — Accepte la volatilité</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="commentaires">Commentaires ou situation particulière</label>
+                            <textarea id="commentaires" name="commentaires" rows="3" placeholder="Décrivez toute situation particulière que vous souhaitez signaler..."></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Navigation -->
+                <div class="form-nav">
+                    <button type="button" class="btn btn-secondary" id="btnPrev" style="visibility:hidden">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                        Précédent
+                    </button>
+                    <button type="button" class="btn btn-primary" id="btnNext">
+                        Suivant
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-accent" id="btnAnalyse" style="display:none">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                        Lancer l'analyse
+                    </button>
+                </div>
+            </form>
+
+            <!-- ============================================ -->
+            <!-- DECLARATION MODULE -->
+            <!-- ============================================ -->
+            <div id="declarationModule" style="display:none">
+                <!-- Upload Step -->
+                <section class="decl-step active" data-decl-step="upload" id="declUploadStep">
+                    <div class="decl-container">
+                        <div class="step-header">
+                            <h2>Analyse de votre déclaration de revenus</h2>
+                            <p>Importez votre déclaration 2042 ou votre avis d'imposition au format PDF.<br>Le fichier est analysé localement, rien n'est envoyé sur un serveur.</p>
+                        </div>
+                        <div class="upload-zone" id="uploadZone">
+                            <div class="upload-icon">
+                                <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                            <p class="upload-text">Glissez-déposez votre PDF ici</p>
+                            <p class="upload-subtext">ou</p>
+                            <label class="btn btn-primary upload-btn">
+                                Choisir un fichier
+                                <input type="file" id="pdfInput" accept=".pdf" hidden>
+                            </label>
+                            <p class="upload-formats">Formats acceptés : PDF (2042, avis d'imposition)</p>
+                        </div>
+                        <div class="upload-status" id="uploadStatus" style="display:none">
+                            <div class="upload-spinner"></div>
+                            <p>Analyse du document en cours...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Review Step -->
+                <section class="decl-step" data-decl-step="review" id="declReviewStep" style="display:none">
+                    <div class="decl-container">
+                        <div class="step-header">
+                            <h2>Données extraites</h2>
+                            <p>Vérifiez et corrigez si nécessaire les informations extraites de votre déclaration.</p>
+                        </div>
+                        <div id="extractedDataContent"></div>
+                        <div class="form-nav">
+                            <button type="button" class="btn btn-secondary" id="btnDeclBack">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                                Nouveau fichier
+                            </button>
+                            <button type="button" class="btn btn-accent" id="btnDeclAnalyse">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                    <polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                                Lancer l'analyse
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Declaration Results Step -->
+                <section class="decl-step" data-decl-step="results" id="declResultsStep" style="display:none">
+                    <div class="decl-container">
+                        <div class="results-header">
+                            <h2>Optimisations fiscales</h2>
+                            <div class="results-actions">
+                                <button class="btn btn-secondary" id="btnDeclNewFile">Nouvelle analyse</button>
+                                <button class="btn btn-primary" id="btnDeclPrint" onclick="window.print()">Imprimer</button>
+                            </div>
+                        </div>
+                        <div id="declResultsContent"></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display:none">
+                <div class="results-header">
+                    <h2>Résultats de l'audit patrimonial</h2>
+                    <div class="results-actions">
+                        <button class="btn btn-secondary" id="btnModifier">Modifier les données</button>
+                        <button class="btn btn-primary" id="btnImprimer">Imprimer le rapport</button>
+                    </div>
+                </div>
+                <div id="resultsContent"></div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
